@@ -1,0 +1,24 @@
+# Gradle / 빌드 결과
+.gradle/
+build/
+bin/
+out/
+
+# IDE
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+.vscode/
+.sts4-cache/
+.apt_generated
+.factorypath
+.springBeans
+
+# 기타
+HELP.md
+*.log
+
+# 업로드된 사진
+uploads/
