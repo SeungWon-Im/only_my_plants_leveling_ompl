@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -66,6 +66,17 @@
         .btn-login:hover {
             background-color: #eef3f0;
             border-color: #cfd8d2;
+        }
+
+        button.btn-login {
+            cursor: pointer;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #55605a;
+            margin-right: 4px;
         }
 
         .btn-signup {
@@ -290,8 +301,15 @@
         <a th:href="@{/home}" class="logo">내 식물만 레벨업</a>
 
         <div class="auth-actions">
-            <a th:href="@{/login}" class="btn-login">로그인</a>
-            <a th:href="@{/signup}" class="btn-signup">회원가입</a>
+            <!-- 로그인 안 한 상태에서만 보임 -->
+            <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn-login">로그인</a>
+            <a sec:authorize="!isAuthenticated()" th:href="@{/signup}" class="btn-signup">회원가입</a>
+
+            <!-- 로그인한 상태에서만 보임 -->
+            <span sec:authorize="isAuthenticated()" class="user-name"><span sec:authentication="name"></span>님</span>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-login">로그아웃</button>
+            </form>
         </div>
     </header>
 
@@ -307,8 +325,8 @@
             </p>
 
             <div class="cta-group">
-                <a th:href="@{/plant_new}" class="btn-primary-lg">식물 등록</a>
-                <a th:href="@{/plant}" class="btn-secondary-lg">내 식물</a>
+                <a th:href="@{/plantnew}" class="btn-primary-lg">식물 등록</a>
+                <a th:href="@{/plantlist}" class="btn-secondary-lg">내 식물</a>
             </div>
         </div>
     </section>

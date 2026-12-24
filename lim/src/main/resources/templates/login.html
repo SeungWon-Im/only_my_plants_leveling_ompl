@@ -215,6 +215,8 @@
             <p class="card-desc">계정에 로그인하고 내 식물의 성장을 확인해 보세요.</p>
         </div>
 
+		<p th:if="${param.error}" style="color: red;">아이디 또는 비밀번호가 올바르지 않습니다.</p> <!--param.error: 주소에 ?error가 붙어 있는지를 뜻함-->
+		
         <form class="auth-form" th:action="@{/login}" method="post">
             <div class="input-group">
                 <label for="username" class="input-label">아이디</label>

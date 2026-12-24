@@ -24,12 +24,12 @@ public class MainController {
 		return "signup";
 	}
 	
-	@GetMapping("/plant_new")
+	@GetMapping("/plantnew")
 	public String registraionFrom() {
 		return "registraion";
 	}
 	
-	@GetMapping("/plant")
+	@GetMapping("/plantlist")
 	public String plantlistFrom() {
 		return "plant_list";
 	}
