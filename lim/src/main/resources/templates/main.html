@@ -303,7 +303,6 @@
         <div class="auth-actions">
             <!-- 로그인 안 한 상태에서만 보임 -->
             <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn-login">로그인</a>
-            <a sec:authorize="!isAuthenticated()" th:href="@{/signup}" class="btn-signup">회원가입</a>
 
             <!-- 로그인한 상태에서만 보임 -->
             <span sec:authorize="isAuthenticated()" class="user-name"><span sec:authentication="name"></span>님</span>
@@ -312,7 +311,7 @@
             </form>
         </div>
     </header>
-
+	
     <!-- 메인 히어로 배너 -->
     <section class="hero-section">
         <div class="hero-content">

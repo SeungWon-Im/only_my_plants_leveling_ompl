@@ -4,14 +4,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import com.springboot.domain.OmplDomain;
+import com.springboot.repository.LoginRepository;
 
 
 @Configuration
@@ -22,37 +23,33 @@ public class SecurityConfiguration {
 		return new BCryptPasswordEncoder();
 	}
 		
+	@Autowired
+	LoginRepository loginRepository;
+
 	@Bean
-	public UserDetailsService users() {		
-		UserDetails user = User.builder()			
-			.username("guest")
-			.password(passwordEncoder().encode("g1234"))
-			.roles("USER")
-			.build();
-		UserDetails manager = User.builder()			
-			.username("manager")
-			.password(passwordEncoder().encode("m1234"))
-			.roles("MANAGER")
-			.build();	
-		UserDetails admin = User.builder()			
-			.username("admin")
-			.password(passwordEncoder().encode("a1234"))
-			.roles("ADMIN","USER","MANAGER") //exam02 에서 여러 개의 권한 출력할 때 사용할 것
-			.build();
-				
-		return new InMemoryUserDetailsManager(user, manager, admin);	
-		
+	public UserDetailsService users() {
+	    return username -> {
+	        OmplDomain member = loginRepository.findByUsername(username);
+
+	        if (member == null) {
+	            throw new UsernameNotFoundException("회원이 없습니다.");
+	        }
+
+	        return User.builder()
+	                .username(member.getUsername())
+	                .password(member.getPassword())
+	                .roles(member.getRole())
+	                .build();
+	    };
 	}
 		
 	@Bean
 	public SecurityFilterChain securityfilterchain(HttpSecurity http) throws Exception {
 		http
-	    .csrf(AbstractHttpConfigurer::disable)    	
 		.authorizeHttpRequests(
 	        	authorizeRequests -> authorizeRequests        	
-	        	// 권한    
-	        	.requestMatchers("/login", "/signup", "/home").permitAll() // 해당 경로는 로그인 없이 접근 가능
-	        	.anyRequest().authenticated() // 나머지는 로그인해야 접근 가능
+	        	.requestMatchers("/login", "/signup", "/home").permitAll()
+	        	.anyRequest().authenticated()
 	       )
 		.formLogin( 
 			        formLogin->formLogin				    

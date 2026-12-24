@@ -141,16 +141,6 @@
             line-height: 1.6;
         }
 
-        /* 실시간 습도: 이 작은 페이지만 따로 자동 새로고침됨 */
-        .humidity-frame {
-            display: block;
-            width: 100%;
-            height: 36px;
-            margin-top: 8px;
-            border: none;
-            background: transparent;
-        }
-
         /* 식물 카드 (한 개) */
         .plant {
             margin-top: 24px;
@@ -425,21 +415,21 @@
             margin-top: 20px;
         }
 
-        .edit a {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 52px;
-            border-radius: 16px;
-            background: #141a16;
-            color: #fff;
-            font-size: 15px;
-            font-weight: 800;
-        }
+		.del-btn {
+		    width: 100%;
+		    height: 52px;
+		    border: 1px solid #d9b8b8;
+		    border-radius: 16px;
+		    background: #fff;
+		    color: #b3261e;
+		    font-size: 15px;
+		    font-weight: 800;
+		    cursor: pointer;
+		}
 
-        .edit a:hover {
-            opacity: .85;
-        }
+		.del-btn:hover {
+		    background: #fbeeee;
+		}
 
         /* 식물이 없을 때 */
         .empty {
@@ -514,9 +504,7 @@
     <section class="summary">
         <div class="sum-box">
             <div class="k">HUMIDITY <span class="live">실시간</span></div>
-            <!-- 라즈베리파이 습도를 보여주는 작은 페이지(humidity.html)가 자동 새로고침됨 -->
-            <iframe class="humidity-frame" th:src="@{/plant_humidity}" title="현재 습도"></iframe>
-            <div class="s">라즈베리파이 센서로 측정한 현재 습도예요.</div>
+			<div class="s">센서 연결 후 현재 습도가 표시됩니다.</div>
         </div>
         <div class="sum-box">
             <div class="k">LEVEL UP</div>
@@ -537,23 +525,27 @@
         <!-- 왼쪽: 식물 정보 -->
         <section>
             <div class="p-head">
-                <div class="p-photo">식물<br>사진</div>
+				<div class="p-photo">
+				    <img th:if="${latestPhoto != null}" th:src="@{/uploads/{f}(f=${latestPhoto})}" alt="식물 사진"
+				         style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
+				    <span th:unless="${latestPhoto != null}">식물<br>사진</span>
+				</div>
                 <div>
-                    <div class="p-name">초록이</div>
-                    <div class="p-species">몬스테라</div>
-                    <span class="level">Lv. 0</span>
+					<div class="p-name" th:text="${plant?.nickname}">초록이</div>
+					<div class="p-species" th:text="${plant?.species}">몬스테라</div>
+					<span class="level" th:text="'Lv. ' + ${plant?.level}">Lv. 0</span>
                 </div>
             </div>
 
             <div class="p-info">
-                <div><div class="k">물주기</div><div class="v">7일마다</div></div>
-                <div><div class="k">습도 환경</div><div class="v">보통</div></div>
-                <div class="wide"><div class="k">특징</div><div class="v">잎에 갈라진 구멍이 있는 열대 식물이에요. 밝은 간접광을 좋아하고 직사광선은 피해주세요.</div></div>
+				<div><div class="k">물주기</div><div class="v" th:text="${plant?.waterCycleDays != null ? plant.waterCycleDays + '일마다' : '정보 없음'}">7일마다</div></div>
+				<div><div class="k">습도 환경</div><div class="v" th:text="${plant?.humidity != null ? plant.humidity : '정보 없음'}">보통</div></div>
+				<div class="wide"><div class="k">특징</div><div class="v" th:text="${plant?.description != null ? plant.description : '정보 없음'}">잎에 갈라진 ...</div></div>
             </div>
 
             <div class="exp">
-                <div class="exp-top"><span>다음 레벨까지 사진</span><span>0 / 3</span></div>
-                <progress value="0" max="3"></progress>
+				<div class="exp-top"><span>다음 레벨까지 사진</span><span th:text="${photoCount} + ' / 3'">0 / 3</span></div>
+				<progress th:value="${photoCount}" max="3" value="0"></progress>
             </div>
         </section>
 
@@ -562,24 +554,28 @@
             <h2 class="col-title">일일 퀘스트</h2>
 
             <!-- 사진 찍기 퀘스트: 사진을 고르면 자동으로 체크됨 -->
-            <div class="quest">
-                <span class="check">✓</span>
-                <div class="q-text">사진 찍기<small>사진을 올리면 자동으로 체크돼요</small></div>
-                <form class="q-form" th:action="@{/plant_photo}" method="post" enctype="multipart/form-data">
-                    <input class="hide" type="file" id="photo" name="photo" accept="image/*" required>
-                    <label class="q-btn" for="photo">사진 올리기</label>
-                    <button type="submit" class="q-btn go">전송</button>
-                </form>
-            </div>
+			<div class="quest" th:classappend="${photoDone} ? 'done'">
+			    <span class="check">✓</span>
+			    <div class="q-text">사진 찍기<small>사진을 올리면 자동으로 체크돼요</small></div>
+			    <span th:if="${photoDone}" style="font-size:12px; color:#6b7770; font-weight:700;">내일 또 올릴 수 있어요</span>
+			    <form class="q-form" th:unless="${photoDone}" th:action="@{/plantphoto}" method="post" enctype="multipart/form-data">
+			        <input class="hide" type="file" id="photo" name="photo" accept="image/*" required>
+			        <label class="q-btn" for="photo">사진 올리기</label>
+			        <button type="submit" class="q-btn go">전송</button>
+			    </form>
+			</div>
 
             <!-- 물주기 퀘스트: 동그라미를 눌러 직접 체크 -->
-            <form class="quest" th:action="@{/plant_water}" method="post">
-                <input class="hide" type="checkbox" id="water" name="water">
-                <label class="check" for="water">✓</label>
-                <label class="q-text" for="water">물주기</label>
-            </form>
+			<div class="quest">
+			    <input class="hide" type="checkbox" id="water">
+			    <label class="check" for="water">✓</label>
+			    <label class="q-text" for="water">물주기</label>
+			</div>
 
-            <div class="edit"><a th:href="@{/plant_edit}">정보 수정</a></div>
+			<form class="edit" th:action="@{/plantdelete}" method="post"
+			      onsubmit="return confirm('식물과 올린 사진이 모두 삭제돼요. 삭제할까요?');">
+			    <button type="submit" class="del-btn">식물 삭제</button>
+			</form>
         </section>
 
     </article>

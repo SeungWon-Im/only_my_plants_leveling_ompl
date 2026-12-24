@@ -22,3 +22,6 @@ HELP.md
 
 # 업로드된 사진
 uploads/
+
+# 비밀번호/API 키가 들어 있는 실제 설정 파일 (절대 올리지 않기)
+src/main/resources/application.properties

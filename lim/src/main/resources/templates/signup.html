@@ -204,7 +204,10 @@
             <h1 class="card-title">회원가입</h1>
             <p class="card-desc">간단한 정보를 입력하고 식물 기록을 시작해 보세요.</p>
         </div>
-
+		
+		<div class="alert-box" th:if="${param.error}">이미 사용 중인 아이디입니다.</div>
+		<div class="alert-box" th:if="${param.mismatch}">비밀번호가 일치하지 않습니다.</div>
+		
         <form class="auth-form" th:action="@{/signup}" method="post">
             <div class="input-group">
                 <label for="nickname" class="input-label">닉네임</label>

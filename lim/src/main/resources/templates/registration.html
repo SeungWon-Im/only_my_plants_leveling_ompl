@@ -78,42 +78,6 @@
             gap: 40px;
         }
 
-        .photo-box {
-            flex: none;
-        }
-
-        .photo-box input {
-            display: none;
-        }
-
-        .photo-circle {
-            width: 152px;
-            height: 152px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #d6ece0 0%, #b3dfc4 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            color: #1f7a47;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            border: 2px dashed #8fcaa7;
-            text-align: center;
-        }
-
-        .photo-circle:hover {
-            border-color: #1f7a47;
-        }
-
-        .photo-circle .plus {
-            font-size: 30px;
-            line-height: 1;
-            font-weight: 400;
-        }
-
         .name-fields {
             flex: 1;
             display: grid;
@@ -333,10 +297,6 @@
                 gap: 20px;
             }
 
-            .photo-box {
-                align-self: center;
-            }
-
             .info-grid {
                 grid-template-columns: 1fr;
             }
@@ -371,19 +331,10 @@
 
     <section class="form-section">
         <h1 class="form-title">내 식물 등록</h1>
-        <p class="form-desc">사진과 정보를 입력하면 내 식물이 만들어져요. 매일 사진을 올려 레벨을 키워보세요.</p>
+        <form th:action="@{/plantnew}" method="post">
 
-        <form th:action="@{/plant_new}" method="post" enctype="multipart/form-data">
-
-            <!-- 사진 + 별명 -->
+            <!-- 시작일 + 별명 -->
             <div class="profile-row">
-                <div class="photo-box">
-                    <input type="file" id="photo" name="photo" accept="image/*">
-                    <label class="photo-circle" for="photo">
-                        <span class="plus">+</span>
-                        <span>사진 추가</span>
-                    </label>
-                </div>
                 <div class="name-fields">
                     <div class="field">
                         <label class="field-label" for="nickname">별명</label>
@@ -391,7 +342,7 @@
                     </div>
                     <div class="field">
                         <label class="field-label" for="since">키우기 시작한 날</label>
-                        <input type="text" id="since" name="since" class="field-input" placeholder="예) 2026-11-20">
+						<input type="date" id="since" name="since" class="field-input">
                     </div>
                 </div>
             </div>
