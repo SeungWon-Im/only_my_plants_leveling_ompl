@@ -10,3 +10,6 @@ spring.datasource.password=YOUR_DB_PASSWORD
 app.upload-dir=./uploads
 spring.servlet.multipart.max-file-size=10MB
 spring.servlet.multipart.max-request-size=10MB
+
+# 농사로 Open API 인증키 (농사로에서 신청해 발급받은 키를 넣으세요)
+nongsaro.api-key=YOUR_NONGSARO_API_KEY

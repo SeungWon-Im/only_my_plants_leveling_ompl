@@ -347,47 +347,14 @@
                 </div>
             </div>
 
-            <!-- 식물 종류 검색 -->
-            <div class="field">
-                <label class="field-label" for="species">식물 종류 검색</label>
-                <div class="search-box">
-                    <input type="search" id="species" name="species" class="field-input" placeholder="식물 이름을 검색해 보세요 (예: 몬스테라)">
-                    <!-- 돋보기 버튼: 컨트롤러가 API를 호출해서 아래 결과를 채워줌 -->
-                    <button type="submit" class="btn-search" th:formaction="@{/plant_search}" formmethod="get" formenctype="application/x-www-form-urlencoded" aria-label="검색">🔍</button>
-                </div>
-
-                <!-- 검색 전: 아무것도 검색하지 않았을 때 보이는 안내 -->
-                <div class="info-empty" th:hidden="${plant != null}">
-                    <strong>식물 정보가 아직 없어요</strong>
-                    식물 이름을 검색하면 물주기, 습도 환경, 특징이 여기에 나타나요.
-                </div>
-
-                <!-- 검색 후: API에서 받은 값 -->
-                <div class="info-result" th:hidden="${plant == null}" hidden>
-                    <div class="info-head">
-                        <div class="info-name" th:text="${plant?.name}"></div>
-                        <div class="info-sub">검색한 식물의 정보예요</div>
-                    </div>
-                    <div class="info-grid">
-                        <div class="info-card">
-                            <div class="info-badge">물주기</div>
-                            <div class="info-value" th:text="${plant?.water}"></div>
-                        </div>
-                        <div class="info-card">
-                            <div class="info-badge">습도 환경</div>
-                            <div class="info-value" th:text="${plant?.humidity}"></div>
-                        </div>
-                        <div class="info-card">
-                            <div class="info-badge">특징</div>
-                            <div class="info-value" th:text="${plant?.feature}"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 등록할 때 같이 저장할 검색 결과 -->
-                <input type="hidden" name="waterCycle" th:value="${plant != null ? plant.water : ''}">
-                <input type="hidden" name="humidity" th:value="${plant != null ? plant.humidity : ''}">
-            </div>
+			<!-- 식물 종류 선택 -->
+			<div class="field">
+			    <label class="field-label" for="apiId">식물 종류</label>
+			    <select id="apiId" name="apiId" class="field-input" required>
+			        <option value="">식물을 선택하세요</option>
+			        <option th:each="api : ${plantApis}" th:value="${api.id}" th:text="${api.name}"></option>
+			    </select>
+			</div>
 
             <!-- 하단 버튼 -->
             <div class="cta-group">

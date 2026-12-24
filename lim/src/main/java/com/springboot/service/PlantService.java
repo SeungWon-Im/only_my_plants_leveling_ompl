@@ -23,6 +23,9 @@ import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.springboot.domain.PlantApiDomain;
+import com.springboot.repository.PlantApiRepository;
+
 @Service
 public class PlantService {
 
@@ -31,6 +34,9 @@ public class PlantService {
 
     @Autowired
     PlantRepository plantRepository;
+    
+    @Autowired
+    PlantApiRepository plantApiRepository;
 
     @Value("${app.upload-dir}")
     String uploadDir;
@@ -50,22 +56,38 @@ public class PlantService {
         return plantRepository.findByMemberId(getMemberId(username));
     }
 
-    // 식물 등록 (회원당 1개만). 이미 있으면 저장하지 않고 false
-    public boolean register(String username, String nickname, String species, LocalDate since) {
+    // 식물 등록 (회원당 1개만). 선택한 API 식물 정보를 내 식물에 복사. 이미 있거나 선택이 잘못되면 false
+    public boolean register(String username, String nickname, Long apiId, LocalDate since) {
         Long memberId = getMemberId(username);
 
         if (plantRepository.findByMemberId(memberId) != null) {
             return false;
         }
 
+        PlantApiDomain api = plantApiRepository.findById(apiId);
+        if (api == null) {
+            return false;
+        }
+
         PlantDomain plant = new PlantDomain();
         plant.setMemberId(memberId);
         plant.setNickname(nickname);
-        plant.setSpecies(species);
+        plant.setSpecies(api.getName());
+        plant.setDescription(api.getDescription());
+        plant.setHumidity(toHumidityText(api));
+        plant.setWaterCycleDays(api.getWaterCycleDays());
         plant.setStartDate(since != null ? since : today());
 
         plantRepository.save(plant);
         return true;
+    }
+
+    // 습도 범위를 "40~70%" 글자로 (정보가 없으면 null)
+    private String toHumidityText(PlantApiDomain api) {
+        if (api.getHumidityMin() == null || api.getHumidityMax() == null) {
+            return null;
+        }
+        return api.getHumidityMin() + "~" + api.getHumidityMax() + "%";
     }
 
     // 식물 삭제 (올린 사진 파일도 함께 삭제)

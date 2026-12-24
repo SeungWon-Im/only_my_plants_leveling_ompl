@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.springboot.domain.PlantDomain;
+import com.springboot.service.PlantApiService;
 import com.springboot.service.PlantService;
 
 @Controller
@@ -22,13 +23,17 @@ public class PlantController {
     @Autowired
     PlantService plantService;
 
+    @Autowired
+    PlantApiService plantApiService;
+
     // 식물 등록 화면
     @GetMapping("/plantnew")
-    public String plantNewForm(Principal principal) {
-        // 이미 식물이 있으면 등록 화면 대신 목록으로 보냄
+    public String plantNewForm(Principal principal, Model model) {
+        // 이미 식물이 있으면 등록 대신 목록으로 보냄
         if (plantService.findByUsername(principal.getName()) != null) {
             return "redirect:/plantlist";
         }
+        model.addAttribute("plantApis", plantApiService.findAll());
         return "registration";
     }
 
@@ -36,11 +41,11 @@ public class PlantController {
     @PostMapping("/plantnew")
     public String plantNew(Principal principal,
                            @RequestParam("nickname") String nickname,
-                           @RequestParam("species") String species,
+                           @RequestParam("apiId") Long apiId,
                            @RequestParam(value = "since", required = false)
                            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate since) {
 
-        plantService.register(principal.getName(), nickname, species, since);
+        plantService.register(principal.getName(), nickname, apiId, since);
         return "redirect:/plantlist";
     }
 
