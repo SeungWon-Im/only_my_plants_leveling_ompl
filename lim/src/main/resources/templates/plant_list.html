@@ -502,10 +502,11 @@
 
     <!-- 요약 -->
     <section class="summary">
-        <div class="sum-box">
-            <div class="k">HUMIDITY <span class="live">실시간</span></div>
-			<div class="s">센서 연결 후 현재 습도가 표시됩니다.</div>
-        </div>
+		<div class="sum-box">
+		    <div class="k">HUMIDITY <span class="live">실시간</span></div>
+		    <div class="v"><span id="hum">--</span>% · <span id="temp">--</span>°C</div>
+		    <div class="s" id="hum-msg">센서 연결 후 현재 습도가 표시됩니다.</div>
+		</div>
         <div class="sum-box">
             <div class="k">LEVEL UP</div>
             <div class="v">사진 3장을 올리면 레벨업</div>
@@ -564,14 +565,6 @@
 			        <button type="submit" class="q-btn go">전송</button>
 			    </form>
 			</div>
-
-            <!-- 물주기 퀘스트: 동그라미를 눌러 직접 체크 -->
-			<div class="quest">
-			    <input class="hide" type="checkbox" id="water">
-			    <label class="check" for="water">✓</label>
-			    <label class="q-text" for="water">물주기</label>
-			</div>
-
 			<form class="edit" th:action="@{/plantdelete}" method="post"
 			      onsubmit="return confirm('식물과 올린 사진이 모두 삭제돼요. 삭제할까요?');">
 			    <button type="submit" class="del-btn">식물 삭제</button>
@@ -580,6 +573,28 @@
 
     </article>
 </main>
-
+<script>
+// 3초마다 최신 습도를 가져와 표시
+setInterval(async () => {
+    const humEl = document.getElementById("hum");
+    const tempEl = document.getElementById("temp");
+    const msgEl = document.getElementById("hum-msg");
+    try {
+        const res = await fetch("/api/sensor");
+        if (res.status === 200) {
+            const d = await res.json();
+            humEl.textContent = d.humidity;
+            tempEl.textContent = d.temperature;
+            msgEl.textContent = "센서에서 받은 현재 값이에요.";
+            return;
+        }
+    } catch (e) {
+        // 아래에서 처리
+    }
+    humEl.textContent = "--";
+    tempEl.textContent = "--";
+    msgEl.textContent = "센서 연결 후 현재 습도가 표시됩니다.";
+}, 3000);
+</script>
 </body>
 </html>

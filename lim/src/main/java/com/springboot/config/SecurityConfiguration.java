@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import com.springboot.domain.OmplDomain;
 import com.springboot.repository.LoginRepository;
+import org.springframework.http.HttpMethod;
 
 
 @Configuration
@@ -49,8 +50,10 @@ public class SecurityConfiguration {
 		.authorizeHttpRequests(
 	        	authorizeRequests -> authorizeRequests        	
 	        	.requestMatchers("/login", "/signup", "/home").permitAll()
+	        	.requestMatchers(HttpMethod.POST, "/api/sensor").permitAll()   // 추가: 라즈베리가 보내는 곳
 	        	.anyRequest().authenticated()
 	       )
+		.csrf(csrf -> csrf.ignoringRequestMatchers("/api/sensor"))
 		.formLogin( 
 			        formLogin->formLogin				    
 					   .loginPage("/login") // 사용자 정의 로그인 페이지
